@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Honda CD 70 &bull; Motorcycle Dynamics &amp; Physics Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="cd70-standalone-body dock-mode-sidebar">
+
+  <!-- Top Lab Header -->
+  <header class="lab-header cd70-header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <div class="logo-badge">🏍️</div>
+        <div class="logo-title">
+          <h1>Honda CD 70 &bull; Motorcycle Physics &amp; Dynamics Simulator</h1>
+          <p>Real-Time 4-Stroke Engine Thermodynamics, Aerodynamics, Convective Air Cooling &amp; Transmission</p>
+        </div>
+      </div>
+      <div class="header-right-badges">
+        <span class="badge-tag" style="background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; font-weight:700;">Atlas Honda 72cc OHC</span>
+        <span class="badge-tag" style="background: rgba(56,189,248,0.2); color: #38bdf8; border: 1px solid #0284c7;">4-Speed Constant Mesh</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Laboratory Workspace (Scrollable) -->
+  <main class="lab-container cd70-main-container">
+
+    <!-- Specifications Header Bar -->
+    <div class="card spec-card" style="margin-bottom: 1.25rem;">
+      <div class="card-header" style="margin-bottom: 0.6rem; padding-bottom: 0.5rem;">
+        <div>
+          <h3 class="card-title"><span>🏍️</span> Honda CD 70 &bull; Machine Specifications &amp; Physics Profile</h3>
+          <p class="card-subtitle">Engine, Transmission, Aerodynamics, and Real-World Thermal Energy Flow</p>
+        </div>
+        <span class="badge-tag" style="background: rgba(220,38,38,0.25); color: #f87171; border: 1px solid #ef4444; font-size: 0.8rem; padding: 0.3rem 0.75rem;">
+          Atlas Honda 4-Stroke Single OHC
+        </span>
+      </div>
+
+      <div class="spec-chips-row">
+        <span class="spec-chip">Displacement: <strong>72 cc</strong> (Bore: 47.0 &times; Stroke: 41.4 mm)</span>
+        <span class="spec-chip">Compression Ratio: <strong>9.3:1</strong></span>
+        <span class="spec-chip">Power: <strong>5.1 HP @ 7,500 RPM</strong> (3.8 kW)</span>
+        <span class="spec-chip">Torque: <strong>5.0 Nm @ 5,500 RPM</strong></span>
+        <span class="spec-chip">Dry Weight: <strong>82 kg</strong></span>
+        <span class="spec-chip">Fuel Tank: <strong>8.5 L</strong> (1.0 L Reserve)</span>
+        <span class="spec-chip">Rated Mileage: <strong>~55 km/L</strong></span>
+        <span class="spec-chip">Brakes: <strong>Front &amp; Rear Drum</strong></span>
+        <span class="spec-chip">Tires: <strong>17-inch Spoked Wheels</strong></span>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         HORIZONTAL CONTROLS DECK: ALL CHANGEABLE CONTROLS ALIGNED
+         ======================================================== -->
+    <div class="controls-deck-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <h3 style="font-size: 1rem; color: #f1f5f9; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+        <span>🎛️</span> Machine Controls Deck <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: normal;">(All interactive knobs, sliders &amp; switches aligned horizontally)</span>
+      </h3>
+      <span class="badge-tag" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.72rem;">
+        Live Responsive Controls
+      </span>
+    </div>
+
+    <div class="cd70-horizontal-controls-grid">
+
+      <!-- ==============================================
+           CARD 1: POWERTRAIN, THROTTLE & CLUTCH
+           ============================================== -->
+      <div class="card control-card">
+        <div class="card-header mini-header">
+          <h4 style="font-size: 0.9rem; color: #38bdf8; margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🚀</span> Powertrain, Throttle &amp; Clutch
+          </h4>
+          <span style="font-size: 0.7rem; color: var(--text-dim);">Engine Core</span>
+        </div>
+
+        <!-- Row 1: Ignition Switch + 4-Speed Gearbox -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; align-items: center; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <!-- Ignition -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+              <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">
+                <span id="cd70IgnitionLed" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #64748b; margin-right: 4px;"></span>
+                Ignition:
+              </span>
+              <button id="cd70IgnitionSwitch" class="ignition-toggle-btn engine-off" style="transform: scale(0.9); transform-origin: right center;" title="Click to turn Engine ON / OFF">
+                <span style="font-size: 0.65rem; padding-left: 5px;">OFF</span>
+                <div class="ignition-slider-thumb" style="width: 16px; height: 16px; font-size: 0.65rem;">⚡</div>
+                <span style="font-size: 0.65rem; padding-right: 5px;">ON</span>
+              </button>
+            </div>
+            <span class="ignition-sub" id="cd70IgnitionStatusText" style="font-size: 0.68rem; display: block;">Status: OFF (Parked)</span>
+          </div>
+
+          <!-- Gearbox -->
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem; font-weight: 600;">Gearbox:</span>
+            <div class="gear-selector" style="margin: 0; gap: 0.2rem;">
+              <button class="gear-btn gear-neutral cd70-gear-btn active" data-gear="0" style="padding: 0.3rem 0.5rem; font-size: 0.75rem;">N</button>
+              <button class="gear-btn cd70-gear-btn" data-gear="1" style="padding: 0.3rem 0.45rem; font-size: 0.75rem;">1st</button>
+              <button class="gear-btn cd70-gear-btn" data-gear="2" style="padding: 0.3rem 0.45rem; font-size: 0.75rem;">2nd</button>
+              <button class="gear-btn cd70-gear-btn" data-gear="3" style="padding: 0.3rem 0.45rem; font-size: 0.75rem;">3rd</button>
+              <button class="gear-btn cd70-gear-btn" data-gear="4" style="padding: 0.3rem 0.45rem; font-size: 0.75rem;">4th</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Throttle Grip (Dual Control: Twist Knob + Quick Slider) -->
+        <div style="padding: 0.65rem 0; border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div style="display: flex; align-items: center; gap: 0.85rem;">
+            <!-- Compact Rotary Knob -->
+            <div class="knob-wrapper" id="cd70ThrottleKnobWrapper" style="width: 68px; height: 68px; flex-shrink: 0;" title="Twist knob or scroll to rev">
+              <div class="knob-dial" id="cd70ThrottleDial">
+                <div class="knob-pointer" style="background: #ef4444; box-shadow: 0 0 6px #ef4444;"></div>
+                <div class="knob-center-cap" style="width: 36px; height: 36px; font-size: 0.6rem;"><span>TWIST</span></div>
+              </div>
+            </div>
+
+            <!-- Horizontal Throttle Slider -->
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.2rem;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Throttle Twist Grip:</span>
+                <span class="knob-val-large" id="cd70ThrottleVal" style="color: #ef4444; font-size: 1.25rem;">0%</span>
+              </div>
+              <input type="range" id="cd70ThrottleSlider" min="0" max="100" step="1" value="0" style="width: 100%; accent-color: #ef4444;">
+              <span style="font-size: 0.68rem; color: var(--text-dim); display: block; margin-top: 0.15rem;">Rotate knob, use mouse scroll, or drag slider</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Multi-Plate Wet Clutch -->
+        <div style="padding-top: 0.65rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Wet Clutch:</span>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+              <span class="slider-val-badge" id="cd70ClutchEngageVal" style="font-size: 0.68rem;">100% (Locked)</span>
+              <button id="cd70ClutchToggleBtn" class="clutch-toggle-btn" style="padding: 0.2rem 0.55rem; font-size: 0.7rem;" title="Toggle Clutch Lever">✊ Lever: RELEASED</button>
+            </div>
+          </div>
+          <input type="range" id="cd70ClutchSlider" min="0" max="100" step="1" value="100" style="width: 100%; accent-color: #38bdf8;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; margin-top: 0.25rem;">
+            <span>Health: <strong id="cd70ClutchHealthVal" style="color: #10b981;">100%</strong> &bull; <span id="cd70ClutchTempDisplay">30&deg;C</span></span>
+            <button id="cd70ReplaceClutchBtn" class="btn-service" style="padding: 0.15rem 0.45rem; font-size: 0.68rem;">🛠️ New Clutch</button>
+          </div>
+          <div class="wear-bar-wrap" style="height: 4px; margin-top: 0.2rem;">
+            <div id="cd70ClutchHealthBar" class="wear-bar-fill wear-healthy" style="width: 100%;"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==============================================
+           CARD 2: BRAKES, WEIGHT & HILL SLOPE
+           ============================================== -->
+      <div class="card control-card">
+        <div class="card-header mini-header">
+          <h4 style="font-size: 0.9rem; color: #38bdf8; margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🛑</span> Independent Brakes, Weight &amp; Incline
+          </h4>
+          <span id="cd70WeightTransferBadge" style="font-size: 0.7rem; font-family: var(--font-mono); color: #cbd5e1;">Load: 45% F / 55% R</span>
+        </div>
+
+        <!-- Row 1: Dual Drum Brakes side-by-side -->
+        <div class="brake-split-grid" style="margin-bottom: 0.65rem;">
+          <!-- Front Brake Box -->
+          <div class="brake-box" id="cd70FrontBrakeBox" style="padding: 0.45rem;">
+            <div class="slider-header" style="font-size: 0.7rem; margin-bottom: 0.2rem;">
+              <span>Front Drum (Handlebar)</span>
+              <span class="slider-val-badge" id="cd70FrontBrakeVal">0 N</span>
+            </div>
+            <input type="range" id="cd70FrontBrakeSlider" min="0" max="350" step="25" value="0" style="width: 100%; accent-color: #ef4444;">
+            <div style="font-size: 0.65rem; color: var(--text-dim); margin-top: 0.15rem;" id="cd70FrontBrakeHint">Tire Grip: Normal</div>
+          </div>
+
+          <!-- Rear Brake Box -->
+          <div class="brake-box" id="cd70RearBrakeBox" style="padding: 0.45rem;">
+            <div class="slider-header" style="font-size: 0.7rem; margin-bottom: 0.2rem;">
+              <span>Rear Drum (Foot Pedal)</span>
+              <span class="slider-val-badge" id="cd70RearBrakeVal">0 N</span>
+            </div>
+            <input type="range" id="cd70RearBrakeSlider" min="0" max="350" step="25" value="0" style="width: 100%; accent-color: #ef4444;">
+            <div style="font-size: 0.65rem; color: var(--text-dim); margin-top: 0.15rem;" id="cd70RearBrakeHint">Tire Grip: Normal</div>
+          </div>
+        </div>
+
+        <!-- Brake Shoe Health -->
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <span>Shoe Health: <strong id="cd70BrakeShoeVal" style="color: #10b981;">100%</strong> &bull; Drum: <span id="cd70BrakeDrumTemp">30&deg;C</span></span>
+          <button id="cd70ReplaceBrakesBtn" class="btn-service" style="padding: 0.15rem 0.45rem; font-size: 0.68rem;">🛠️ New Shoes</button>
+        </div>
+        <div class="wear-bar-wrap" style="height: 4px; margin-top: 0.2rem; margin-bottom: 0.65rem;">
+          <div id="cd70BrakeShoeBar" class="wear-bar-fill wear-healthy" style="width: 100%;"></div>
+        </div>
+
+        <!-- Row 2: Road Slope & Rider Weight side-by-side -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <!-- Road Slope Incline -->
+          <div>
+            <div class="slider-header" style="font-size: 0.72rem; margin-bottom: 0.2rem;">
+              <span>Road Slope (&theta;)</span>
+              <span class="slider-val-badge" id="cd70SlopeVal">0&deg;</span>
+            </div>
+            <input type="range" id="cd70SlopeSlider" min="-10" max="15" step="1" value="0" style="width: 100%; accent-color: #c084fc;">
+            <span style="font-size: 0.66rem; color: var(--text-dim); display: block; margin-top: 0.15rem;" id="cd70SlopeDetailText">Level Road &bull; 0.0%</span>
+          </div>
+
+          <!-- Rider Weight -->
+          <div>
+            <div class="slider-header" style="font-size: 0.72rem; margin-bottom: 0.2rem;">
+              <span>Rider Weight</span>
+              <span class="slider-val-badge" id="cd70RiderWeightVal">70 kg</span>
+            </div>
+            <input type="range" id="cd70RiderWeightSlider" min="40" max="150" step="5" value="70" style="width: 100%; accent-color: #38bdf8;">
+            <span style="font-size: 0.66rem; color: var(--text-dim); display: block; margin-top: 0.15rem;">Total: 152 kg (82kg bike + rider)</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==============================================
+           CARD 3: ENVIRONMENT, SURFACE & SUSPENSION
+           ============================================== -->
+      <div class="card control-card">
+        <div class="card-header mini-header">
+          <h4 style="font-size: 0.9rem; color: #38bdf8; margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🌦️</span> Environment, Surface &amp; Suspension
+          </h4>
+          <span id="cd70SurfaceMuVal" style="font-size: 0.7rem; font-family: var(--font-mono); color: #38bdf8; font-weight: 700;">&mu; = 0.85 (Dry)</span>
+        </div>
+
+        <!-- Ambient Weather Slider & Presets -->
+        <div style="padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div class="slider-header" style="font-size: 0.72rem; margin-bottom: 0.2rem;">
+            <span>Ambient Weather Temp ($T_{ambient}$)</span>
+            <span class="slider-val-badge" id="cd70AmbientTempVal">30&deg;C (☀️ Summer)</span>
+          </div>
+          <input type="range" id="cd70AmbientTempSlider" min="-10" max="50" step="1" value="30" style="width: 100%; accent-color: #f59e0b;">
+          <div class="weather-btn-group" style="margin-top: 0.35rem;">
+            <button class="weather-btn cd70-weather-preset" data-temp="5" style="padding: 0.2rem 0.45rem; font-size: 0.7rem;"><span>❄️ 5&deg;C</span>Winter</button>
+            <button class="weather-btn cd70-weather-preset" data-temp="22" style="padding: 0.2rem 0.45rem; font-size: 0.7rem;"><span>🌤️ 22&deg;C</span>Mild</button>
+            <button class="weather-btn active cd70-weather-preset" data-temp="35" style="padding: 0.2rem 0.45rem; font-size: 0.7rem;"><span>☀️ 35&deg;C</span>Summer</button>
+          </div>
+        </div>
+
+        <!-- Road Surface & Tire Friction Buttons -->
+        <div style="padding: 0.55rem 0; border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <label style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem; font-weight: 600;">Road Friction Surface:</label>
+          <div class="surface-btn-group" style="margin: 0; gap: 0.35rem;">
+            <button class="surface-btn active cd70-surface-btn" data-surface="dry" style="padding: 0.3rem 0.5rem; font-size: 0.72rem;"><span>☀️</span>Dry</button>
+            <button class="surface-btn cd70-surface-btn" data-surface="wet" style="padding: 0.3rem 0.5rem; font-size: 0.72rem;"><span>🌧️</span>Wet Rain</button>
+            <button class="surface-btn cd70-surface-btn" data-surface="gravel" style="padding: 0.3rem 0.5rem; font-size: 0.72rem;"><span>🪨</span>Gravel</button>
+            <button class="surface-btn cd70-surface-btn" data-surface="ice" style="padding: 0.3rem 0.5rem; font-size: 0.72rem;"><span>❄️</span>Ice</button>
+          </div>
+        </div>
+
+        <!-- Speed Breakers & Suspension Damping side-by-side -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; padding-top: 0.55rem;">
+          <!-- Speed Breakers -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+              <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Speed Breaker:</span>
+            </div>
+            <div class="bump-btn-group" style="gap: 0.2rem;">
+              <button class="bump-btn active cd70-bump-btn" data-bump="none" style="padding: 0.25rem 0.35rem; font-size: 0.68rem;"><span>🛣️</span>None</button>
+              <button class="bump-btn cd70-bump-btn" data-bump="standard" style="padding: 0.25rem 0.35rem; font-size: 0.68rem;"><span>🚧</span>8cm</button>
+              <button class="bump-btn cd70-bump-btn" data-bump="severe" style="padding: 0.25rem 0.35rem; font-size: 0.68rem;"><span>⚠️</span>14cm</button>
+            </div>
+          </div>
+
+          <!-- Suspension -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+              <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Suspension:</span>
+            </div>
+            <div class="suspension-btn-group" style="gap: 0.2rem;">
+              <button class="suspension-btn cd70-susp-btn" data-susp="soft" style="padding: 0.25rem 0.35rem; font-size: 0.68rem;"><span>☁️</span>Soft</button>
+              <button class="suspension-btn active cd70-susp-btn" data-susp="stock" style="padding: 0.25rem 0.35rem; font-size: 0.68rem;"><span>🏍️</span>Stock</button>
+              <button class="suspension-btn cd70-susp-btn" data-susp="stiff" style="padding: 0.25rem 0.35rem; font-size: 0.68rem;"><span>⚡</span>Stiff</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==============================================
+           CARD 4: 4T ENGINE OIL & PETROL FUEL TANK
+           ============================================== -->
+      <div class="card control-card">
+        <div class="card-header mini-header">
+          <h4 style="font-size: 0.9rem; color: #38bdf8; margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+            <span>🛢️</span> 4T Engine Oil &amp; Petrol Fuel Tank
+          </h4>
+          <span style="font-size: 0.7rem; color: var(--text-dim);">Fluids &amp; Lubrication</span>
+        </div>
+
+        <!-- 4T Engine Oil Dynamics -->
+        <div style="padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">4T 20W-40 Oil (0.7L):</span>
+            <span id="cd70OilViscosityVal" style="font-size: 0.75rem; font-family: var(--font-mono); color: #38bdf8; font-weight: 700;">145 cSt (Cold Thick)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; margin-top: 0.25rem;">
+            <span>Life: <strong id="cd70OilHealthVal" style="color: #10b981;">100%</strong> &bull; Temp: <span id="cd70OilTempDisplay">30&deg;C</span></span>
+            <button id="cd70ReplaceOilBtn" class="btn-service" style="padding: 0.15rem 0.45rem; font-size: 0.68rem;">🛢️ Oil Change</button>
+          </div>
+          <div class="wear-bar-wrap" style="height: 4px; margin-top: 0.2rem;">
+            <div id="cd70OilHealthBar" class="wear-bar-fill wear-healthy" style="width: 100%;"></div>
+          </div>
+          <span style="font-size: 0.68rem; color: var(--text-dim); display: block; margin-top: 0.25rem;" id="cd70OilStatusHint">Cold viscous drag: high pumping resistance until warmed</span>
+        </div>
+
+        <!-- Petrol Fuel Tank Refill -->
+        <div style="padding-top: 0.65rem;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Petrol Fuel Tank (8.5 L):</span>
+            <span style="font-size: 0.72rem; font-family: var(--font-mono); color: #34d399;">~55 km/L Economy</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; margin-top: 0.4rem;">
+            <button class="btn btn-secondary" id="cd70Add1L" style="flex: 1; justify-content: center; font-size: 0.75rem; padding: 0.4rem;">+1.0 Liter</button>
+            <button class="btn" id="cd70FillTank" style="flex: 1; justify-content: center; font-size: 0.75rem; padding: 0.4rem;">⛽ Fill Tank (8.5L)</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================================
+         DEEP PHYSICS ANALYSIS & SPECIFICATIONS (BELOW CONTROLS)
+         ======================================================== -->
+    
+    <!-- Live Powertrain Matrix: Engine ON vs Engine OFF Physics -->
+    <div class="engine-compare-card card" style="margin-bottom: 1.25rem; padding: 0.85rem;">
+      <div class="card-header" style="margin-bottom: 0.5rem; padding-bottom: 0.4rem;">
+        <h4 style="font-size: 0.9rem; color: #38bdf8;"><span>⚡</span> Engine ON vs. Engine OFF: Real-Time Physics Comparison</h4>
+        <span style="font-size: 0.75rem; color: var(--text-dim);" id="cmpPowertrainState">Current State: Engine OFF (Parked)</span>
+      </div>
+      <table class="engine-compare-table">
+        <thead>
+          <tr>
+            <th>Physical Parameter</th>
+            <th>Engine ON Active</th>
+            <th>Engine OFF (Cut / Coasting)</th>
+            <th>Live Machine Readout</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Propulsion &amp; Power</strong></td>
+            <td>Delivers up to 3.8 kW (5.1 HP) to rear wheel</td>
+            <td>0.0 kW (Zero propulsion, pure coasting)</td>
+            <td id="cmpDrivePower" class="compare-val-off">0.0 kW (Off)</td>
+          </tr>
+          <tr>
+            <td><strong>Throttle Response</strong></td>
+            <td>Carburetor feeds air-fuel mixture into cylinder</td>
+            <td>Disabled (Twist grip has no mechanical effect)</td>
+            <td id="cmpThrottle" class="compare-val-off">Disabled (0%)</td>
+          </tr>
+          <tr>
+            <td><strong>Engine Compression Drag</strong></td>
+            <td>Overrun throttle braking (~16 N drag)</td>
+            <td>Cylinder vacuum pump resistance (~42 N in 1st)</td>
+            <td id="cmpCompression" class="compare-val-off">None (Neutral)</td>
+          </tr>
+          <tr>
+            <td><strong>Fuel Consumption</strong></td>
+            <td>Burns 0.15 mL/s (Idle) to 1.10 mL/s (Full)</td>
+            <td>0.00 mL/s (Zero fuel used)</td>
+            <td id="cmpFuelFlow" class="compare-val-off">0.00 mL/s</td>
+          </tr>
+          <tr>
+            <td><strong>Thermodynamics</strong></td>
+            <td>Heats toward ~105&deg;C via combustion energy</td>
+            <td>Cools toward Ambient ($T_{amb}$) via fin convection</td>
+            <td id="cmpThermals" class="compare-val-off">Cooling to 30&deg;C</td>
+          </tr>
+          <tr>
+            <td><strong>Electrical &amp; Spark</strong></td>
+            <td>Flywheel alternator drives spark &amp; 6V headlight</td>
+            <td>Circuit grounded: spark cut, headlight off</td>
+            <td id="cmpElectrical" class="compare-val-off">Headlight Cut</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Energy Sankey / Fuel Dissipation Card -->
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title"><span>⚡</span> Fuel Energy Breakdown: What Goes to Work vs. What is Wasted?</h3>
+          <p class="card-subtitle">Gasoline Chemical Energy Input (34.2 MJ/L) vs. Engine Thermal Losses</p>
+        </div>
+        <span style="font-size: 0.78rem; font-family: var(--font-mono); color: #38bdf8;">
+          Burned: <strong id="cd70ConsumedMlDisplay" style="color: #f87171;">0 mL</strong>
+        </span>
+      </div>
+
+      <!-- Visual Segmented Bar -->
+      <div class="energy-bar-wrap">
+        <div class="energy-seg energy-seg-work" id="segWork" style="width: 23%;" title="Useful Mechanical Work (~23%)"></div>
+        <div class="energy-seg energy-seg-exhaust" id="segExhaust" style="width: 35%;" title="Exhaust Heat (~35%)"></div>
+        <div class="energy-seg energy-seg-cooling" id="segCooling" style="width: 30%;" title="Air-Cooled Fins Heat Loss (~30%)"></div>
+        <div class="energy-seg energy-seg-friction" id="segFriction" style="width: 12%;" title="Internal Mechanical Friction (~12%)"></div>
+      </div>
+
+      <!-- Energy Legend Grid with Live Values -->
+      <div class="energy-legend-grid">
+        <div class="energy-legend-item">
+          <span class="vector-dot" style="background: #10b981;"></span>
+          <span><strong>Useful Wheel Work (23%):</strong> <span id="kwWorkVal" style="color:#34d399; font-family:var(--font-mono);">0.85 kW (1.1 HP)</span></span>
+        </div>
+        <div class="energy-legend-item">
+          <span class="vector-dot" style="background: #ef4444;"></span>
+          <span><strong>Exhaust Gas Heat (35%):</strong> <span id="kwExhaustVal" style="color:#f87171; font-family:var(--font-mono);">1.30 kW</span></span>
+        </div>
+        <div class="energy-legend-item">
+          <span class="vector-dot" style="background: #f59e0b;"></span>
+          <span><strong>Cooling Fins Dissipation (30%):</strong> <span id="kwCoolingVal" style="color:#fbbf24; font-family:var(--font-mono);">1.11 kW</span></span>
+        </div>
+        <div class="energy-legend-item">
+          <span class="vector-dot" style="background: #8b5cf6;"></span>
+          <span><strong>Engine Friction &amp; Pumping (12%):</strong> <span id="kwFrictionVal" style="color:#c084fc; font-family:var(--font-mono);">0.44 kW</span></span>
+        </div>
+      </div>
+
+      <!-- Physics Explainer -->
+      <div class="explainer-banner" style="margin-top: 1rem;">
+        <h4><span>💡</span> The Physics Behind the 55 km/L Fuel Economy</h4>
+        <p>
+          A single liter of petrol stores approximately <strong>34.2 MegaJoules (MJ)</strong> of chemical energy. 
+          In the internal combustion engine of the Honda CD 70, roughly <strong>75% to 77%</strong> of this energy is inevitably lost as heat through the exhaust manifold, cylinder head cooling fins, and piston ring friction.
+        </p>
+        <p style="margin-top: 0.4rem;">
+          However, the remaining <strong>~23%</strong> of delivered mechanical work easily propels the lightweight <strong>82 kg bike</strong>. At city speeds of 40-50 km/h, aerodynamic drag is very small ($F_{drag} \approx 30\text{ N}$), requiring only about <strong>0.9 kW</strong> to cruise—allowing the CD 70 to achieve its legendary <strong>~55 to 65 km/L</strong> fuel economy! At full throttle (85 km/h), air drag quadruples ($P_{drag} \propto v^3$), consuming fuel much faster.
+        </p>
+      </div>
+    </div>
+
+    <!-- 4-Speed Drivetrain Ratios & Dynamics Analysis Table -->
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title"><span>⚙️</span> Drivetrain Gear Ratios &amp; Wheel Torque Analysis</h3>
+          <p class="card-subtitle">Primary Reduction (3.722) &times; Gear Ratio &times; Final Chain Sprocket (2.571)</p>
+        </div>
+      </div>
+      <table class="engine-compare-table">
+        <thead>
+          <tr>
+            <th>Gear</th>
+            <th>Internal Ratio</th>
+            <th>Overall Ratio</th>
+            <th>Max Wheel Torque</th>
+            <th>Top Speed Limit</th>
+            <th>Primary Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color: #38bdf8;">1st Gear</strong></td>
+            <td>3.273:1</td>
+            <td>34.1:1</td>
+            <td>~170 Nm</td>
+            <td>25 km/h</td>
+            <td>Dead stop launch, extreme hill climbing</td>
+          </tr>
+          <tr>
+            <td><strong style="color: #38bdf8;">2nd Gear</strong></td>
+            <td>1.938:1</td>
+            <td>20.2:1</td>
+            <td>~101 Nm</td>
+            <td>45 km/h</td>
+            <td>Traffic acceleration, moderate inclines</td>
+          </tr>
+          <tr>
+            <td><strong style="color: #38bdf8;">3rd Gear</strong></td>
+            <td>1.350:1</td>
+            <td>14.1:1</td>
+            <td>~70 Nm</td>
+            <td>65 km/h</td>
+            <td>Main city cruising, passing maneuvers</td>
+          </tr>
+          <tr>
+            <td><strong style="color: #38bdf8;">4th Gear</strong></td>
+            <td>1.043:1</td>
+            <td>10.9:1</td>
+            <td>~54 Nm</td>
+            <td>85 km/h</td>
+            <td>Open highway cruise, max fuel economy</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Aerodynamic Drag & Newton's Cooling Breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title"><span>💨</span> Aerodynamics, Rolling Resistance &amp; Forced Fin Cooling</h3>
+          <p class="card-subtitle">Real-World Environmental Resistive Forces</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.55;">
+        <div style="background: rgba(15,23,42,0.6); padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border-color);">
+          <h4 style="color: #38bdf8; margin-bottom: 0.4rem;">Aerodynamic Wind Drag</h4>
+          <p>Aerodynamic resistance scales with the square of velocity:</p>
+          <p style="font-family: var(--font-mono); color: #a5f3fc; margin: 0.3rem 0;">$$F_{aero} = \frac{1}{2} \rho_{air} C_d A \cdot v^2$$</p>
+          <p>For an upright rider on a CD 70 ($C_d A \approx 0.55\text{ m}^2$), aerodynamic drag is only $14\text{ N}$ at $30\text{ km/h}$, but skyrockets to $112\text{ N}$ at $85\text{ km/h}$, requiring $4\times$ more engine power!</p>
+        </div>
+        <div style="background: rgba(15,23,42,0.6); padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border-color);">
+          <h4 style="color: #f59e0b; margin-bottom: 0.4rem;">Forced Air-Cooling Convection</h4>
+          <p>Airflow velocity over aluminum cooling fins scales non-linearly:</p>
+          <p style="font-family: var(--font-mono); color: #fde68a; margin: 0.3rem 0;">$$h(v) = h_0 \cdot (1 + 0.18 \cdot v_{speed}^{0.65})$$</p>
+          <p>At $0\text{ km/h}$, heat dissipation is slow natural convection ($1.0\times$). At $60\text{ km/h}$, forced airstream multiplier jumps to $5.2\times$, rapidly shedding cylinder heat to the surrounding atmosphere.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engine Destruction Modal Overlay (Pops up when engine explodes/seizes) -->
+    <div id="cd70DestroyedModalOverlay" class="engine-destroyed-overlay" style="display: none;">
+      <div class="engine-destroyed-modal">
+        <div class="modal-header-danger">
+          <div class="modal-icon-badge">💥</div>
+          <div class="modal-title-danger">
+            <h2>ENGINE DESTROYED!</h2>
+            <p>Catastrophic Mechanical &amp; Thermal Failure Detected</p>
+          </div>
+        </div>
+
+        <!-- Failure Telemetry Grid -->
+        <div class="failure-stats-grid">
+          <div class="failure-stat-box">
+            <div class="failure-stat-label">Crankshaft Speed</div>
+            <div class="failure-stat-val" id="failStatRpm">0 RPM</div>
+          </div>
+          <div class="failure-stat-box">
+            <div class="failure-stat-label">Road Speed</div>
+            <div class="failure-stat-val" id="failStatSpeed">0.0 km/h</div>
+          </div>
+          <div class="failure-stat-box">
+            <div class="failure-stat-label">Selected Gear</div>
+            <div class="failure-stat-val" id="failStatGear">1st Gear</div>
+          </div>
+          <div class="failure-stat-box">
+            <div class="failure-stat-label">Engine Temp</div>
+            <div class="failure-stat-val" id="failStatTemp">92 &deg;C</div>
+          </div>
+        </div>
+
+        <!-- Scientific & Mechanical Diagnosis -->
+        <div class="failure-diagnosis-box">
+          <h4 id="failDiagTitle"><span>💥</span> Failure Diagnosis</h4>
+          <div id="failDiagDesc" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.55;">
+            Diagnostic details regarding why the engine failed will appear here.
+          </div>
+        </div>
+
+        <!-- Rebuild / Restart Simulation Button -->
+        <button id="cd70RestartEngineBtn" class="btn-restart-engine">
+          <span>🔧</span> Rebuild Engine &amp; Restart Simulation
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Floating Expand Tab (Always visible on edge when minimized so you can easily maximize) -->
+  <button id="cd70FloatingExpandBtn" class="dock-floating-expand-btn" title="Expand Visual Cockpit">
+    <span>◀ 🏍️ Expand Cockpit</span>
+  </button>
+
+  <!-- ========================================================
+       PERSISTENT COCKPIT DOCK (SIDEBAR BY DEFAULT / FOOTER OPTION)
+       (Stays pinned in front while scrolling the entire page)
+       ======================================================== -->
+  <aside id="cd70FixedCockpitFooter" class="cd70-persistent-dock dock-sidebar" aria-label="Persistent Visual Cockpit">
+    
+    <!-- Dock Top Bar / Minimizer Handle -->
+    <div class="dock-header" id="cd70DockHeader">
+      <div class="dock-title">
+        <span class="dock-indicator-dot"></span>
+        <strong class="dock-title-text">🏍️ Live Cockpit</strong>
+      </div>
+
+      <!-- Compact Ticker visible when dock is minimized -->
+      <div class="dock-mini-ticker" id="dockMiniTicker">
+        <span>⚡ <strong id="dockMiniSpeed" style="color:#38bdf8;">0.0 km/h</strong></span>
+        <span><strong id="dockMiniRpm" style="color:#f59e0b;">0 RPM</strong></span>
+        <span><strong id="dockMiniGear" style="color:#a78bfa;">N</strong></span>
+        <span><strong id="dockMiniTemp" style="color:#fbbf24;">30&deg;C</strong></span>
+      </div>
+
+      <div class="dock-controls">
+        <!-- Position Toggle: Sidebar vs Footer -->
+        <button id="cd70DockModeBtn" class="dock-btn" title="Toggle Dock Position: Sidebar or Footer">
+          <span id="cd70DockModeIcon">📌</span> <span id="cd70DockModeText">Dock: Sidebar</span>
+        </button>
+
+        <!-- Minimize / Expand Toggle -->
+        <button id="cd70DockToggleBtn" class="dock-btn" title="Toggle Dock Height (Minimize / Expand)">
+          <span id="cd70DockToggleIcon">🔽</span> <span id="cd70DockToggleText">Minimize</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dock Main Body: HUD Metrics + Dual Canvases -->
+    <div id="cd70DockBody" class="dock-body">
+      
+      <!-- Top Section: 6 HUD Metric Cards (Adapts to 2 columns in sidebar, 6 in footer) -->
+      <div class="dock-hud-grid">
+        
+        <!-- Speedometer -->
+        <div class="speedometer-box dock-speedo-box">
+          <div class="speedo-readout">
+            <span class="speedo-num" id="cd70SpeedometerDisplay" style="color: #38bdf8;">0.0</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+              <span class="speedo-label">km/h Speed</span>
+              <span style="font-size: 0.68rem; color: #f59e0b; font-weight: 700;" id="cd70GearLimitDisplay">Neutral (N)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tachometer -->
+        <div class="speedometer-box dock-speedo-box">
+          <div class="speedo-readout">
+            <span class="speedo-num" id="cd70TachometerDisplay" style="color: #f59e0b;">0</span>
+            <span class="speedo-label">RPM (Redline 8500)</span>
+          </div>
+        </div>
+
+        <!-- Engine Stress & Thermal Danger Meter -->
+        <div class="speedometer-box dock-speedo-box" style="border-color: rgba(239, 68, 68, 0.4);">
+          <div class="speedo-readout" style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="speedo-label" style="color: #f87171;">Engine Stress</span>
+              <span id="cd70DangerTag" class="danger-tag danger-normal">🟢 Normal</span>
+            </div>
+            <div class="stress-meter-wrap" style="height: 4px; margin-top: 2px;">
+              <div id="cd70StressMeterBar" class="stress-meter-fill" style="width: 0%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 0.15rem; font-size: 0.65rem; color: var(--text-dim);">
+              <span>Strain: <strong id="cd70StressPercentVal" style="color: #f87171;">0%</strong></span>
+              <span>Temp: <strong id="cd70EngineTempDisplay" style="color: #fbbf24;">30 &deg;C</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Fuel Economy -->
+        <div class="speedometer-box dock-speedo-box">
+          <div class="speedo-readout">
+            <span style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 800; color: #10b981;" id="cd70InstantMileageDisplay">0.0 km/L</span>
+            <span class="speedo-label">Fuel Average</span>
+          </div>
+        </div>
+
+        <!-- Engine Oil 4T Viscosity & Health -->
+        <div class="speedometer-box dock-speedo-box">
+          <div class="speedo-readout" style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="speedo-label" style="color: #38bdf8;">Engine Oil 4T</span>
+              <span id="cd70OilLifeHud" style="font-size: 0.65rem; color: #10b981; font-weight: 700;">100%</span>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #38bdf8;" id="cd70OilViscosityHud">145 cSt</span>
+            <span class="speedo-label" id="cd70OilTempHud" style="font-size: 0.62rem;">Oil: 30&deg;C (Cold)</span>
+          </div>
+        </div>
+
+        <!-- Fuel Tank Level -->
+        <div class="speedometer-box dock-speedo-box">
+          <div class="speedo-readout" style="width: 100%;">
+            <span style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #f87171;" id="cd70FuelLevelDisplay">5.00 / 8.5 L</span>
+            <div style="width: 100%; height: 3px; background: #334155; border-radius: 2px; overflow: hidden; margin-top: 2px;">
+              <div id="cd70FuelTankBar" style="width: 59%; height: 100%; background: #ef4444; transition: width 0.2s;"></div>
+            </div>
+            <span class="speedo-label" id="cd70RangeDisplay" style="font-size: 0.62rem;">~290 km Range</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Section: Dual Simulation Canvases -->
+      <div class="dock-canvases-grid">
+        
+        <!-- Canvas 1: 4-Stroke Engine Cylinder -->
+        <div class="dock-canvas-card">
+          <div class="dock-card-header">
+            <h4 style="font-size: 0.8rem; color: #38bdf8; margin: 0; display: flex; align-items: center; gap: 0.35rem;">
+              <span>⚙️</span> 4-Stroke Piston &amp; Valves
+            </h4>
+            <span id="cd70StrokeBadge" class="stroke-badge stroke-off" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">⚡ ENGINE OFF</span>
+          </div>
+          <div class="canvas-wrapper dock-canvas-wrapper">
+            <canvas id="cd70EngineCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Canvas 2: Motorcycle on Road with Vector Arrows -->
+        <div class="dock-canvas-card" style="position: relative;">
+          <div class="dock-card-header">
+            <h4 style="font-size: 0.8rem; color: #38bdf8; margin: 0; display: flex; align-items: center; gap: 0.35rem;">
+              <span>🏍️</span> Honda CD 70 Road Simulation
+            </h4>
+            <div style="display: flex; gap: 0.4rem; align-items: center; font-size: 0.65rem; font-family: var(--font-mono);">
+              <span id="cd70TractionBadge" style="color: #10b981; font-weight: 700;">🟢 Grip: 100%</span>
+              <span id="cd70RoadSlopeBadge" style="color: #c084fc;">Slope: +0&deg;</span>
+              <span style="color: var(--text-dim);" id="cd70TripDistDisplay">0.00 km</span>
+            </div>
+          </div>
+
+          <!-- Rider Washout Crash Banner -->
+          <div id="cd70RiderCrashBanner" class="rider-crash-banner" style="display: none; padding: 0.3rem 0.6rem; font-size: 0.7rem;">
+            <span>💥 RIDER SLIPPED! Front Wheel Washout Skid!</span>
+            <button id="cd70RecoverBikeBtn" class="btn-recover-bike">🚲 Pick Up Bike</button>
+          </div>
+
+          <div class="canvas-wrapper dock-canvas-wrapper">
+            <canvas id="cd70RoadCanvas"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- CD 70 Engine Simulation Core -->
+  <script src="cd70_lab.js"></script>
+
+  <!-- Application Controller -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Initialize CD 70 Engine Core
+      try {
+        if (window.CD70Lab) {
+          window.cd70Lab = new CD70Lab();
+        }
+      } catch (err) {
+        console.error("CD70Lab initialization error:", err);
+      }
+
+      // 2. Setup Persistent Dock (Sidebar / Footer Switcher + Minimize / Expand)
+      const dock = document.getElementById("cd70FixedCockpitFooter");
+      const modeBtn = document.getElementById("cd70DockModeBtn");
+      const modeText = document.getElementById("cd70DockModeText");
+      const toggleBtn = document.getElementById("cd70DockToggleBtn");
+      const toggleIcon = document.getElementById("cd70DockToggleIcon");
+      const toggleText = document.getElementById("cd70DockToggleText");
+      const dockHeader = document.getElementById("cd70DockHeader");
+
+      // Default is SIDEBAR
+      let currentMode = localStorage.getItem("cd70_dock_mode") || "sidebar";
+
+      function applyDockMode(mode) {
+        currentMode = mode;
+        const isSidebar = mode === "sidebar";
+
+        dock.classList.toggle("dock-sidebar", isSidebar);
+        dock.classList.toggle("dock-footer", !isSidebar);
+
+        document.body.classList.toggle("dock-mode-sidebar", isSidebar);
+        document.body.classList.toggle("dock-mode-footer", !isSidebar);
+
+        if (modeText) modeText.textContent = isSidebar ? "Dock: Sidebar" : "Dock: Footer";
+        localStorage.setItem("cd70_dock_mode", mode);
+
+        // Immediate + delayed canvas resize
+        if (window.cd70Lab) window.cd70Lab.resizeCanvas();
+        setTimeout(() => {
+          if (window.cd70Lab) window.cd70Lab.resizeCanvas();
+        }, 150);
+      }
+
+      // Initialize dock mode
+      applyDockMode(currentMode);
+
+      if (modeBtn) {
+        modeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const newMode = currentMode === "sidebar" ? "footer" : "sidebar";
+          applyDockMode(newMode);
+        });
+      }
+
+      function toggleCockpitDock() {
+        if (!dock) return;
+        dock.classList.toggle("minimized");
+        document.body.classList.toggle("dock-minimized", dock.classList.contains("minimized"));
+        const isMin = dock.classList.contains("minimized");
+        if (toggleIcon) toggleIcon.textContent = isMin ? "🔼" : "🔽";
+        if (toggleText) toggleText.textContent = isMin ? "Expand" : "Minimize";
+
+        setTimeout(() => {
+          if (window.cd70Lab) window.cd70Lab.resizeCanvas();
+        }, 150);
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleCockpitDock();
+        });
+      }
+
+      const floatingExpandBtn = document.getElementById("cd70FloatingExpandBtn");
+      if (floatingExpandBtn) {
+        floatingExpandBtn.addEventListener("click", () => {
+          toggleCockpitDock();
+        });
+      }
+
+      if (dockHeader) {
+        dockHeader.addEventListener("click", (e) => {
+          if (e.target !== toggleBtn && !toggleBtn.contains(e.target) &&
+              e.target !== modeBtn && !modeBtn.contains(e.target) &&
+              dock.classList.contains("minimized")) {
+            toggleCockpitDock();
+          }
+        });
+      }
+
+      // Window resize observer
+      window.addEventListener("resize", () => {
+        if (window.cd70Lab) window.cd70Lab.resizeCanvas();
+      });
+    });
+  </script>
+
+</body>
+</html>
